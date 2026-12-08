@@ -1,5 +1,7 @@
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:flutter_application_1/models/category.dart';
+import 'package:flutter_application_1/services/meal_api.dart';
 
 void main() {
   runApp(const FlavorTrailApp());
@@ -35,8 +37,29 @@ class FlavorTrailApp extends StatelessWidget {
   }
 }
 
-class WelcomeScreen extends StatelessWidget {
+class WelcomeScreen extends StatefulWidget {
   const WelcomeScreen({super.key});
+
+  @override
+  State<WelcomeScreen> createState() => _WelcomeScreenState();
+}
+
+class _WelcomeScreenState extends State<WelcomeScreen> {
+  final MealApi _mealApi = MealApi();
+
+  late Future<List<Category>> _categoriesFuture;
+
+  @override
+  void initState() {
+    super.initState();
+    _categoriesFuture = _mealApi.fetchCategories();
+  }
+
+  void _retryLoading() {
+    setState(() {
+      _categoriesFuture = _mealApi.fetchCategories();
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -51,54 +74,142 @@ class WelcomeScreen extends StatelessWidget {
         ),
       ),
 
-      body: Center(
-        child: Padding(
-          padding: const EdgeInsets.all(24.0),
-
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              const Icon(
-                Icons.restaurant_menu,
-                size: 90,
-                color: Color(0xFF42A5F5),
-              ),
-
-              const SizedBox(height: 24),
-
-              const Text(
-                'Welcome to FlavorTrail!',
-                textAlign: TextAlign.center,
-                style: TextStyle(
-                  fontSize: 26,
-                  fontWeight: FontWeight.bold,
-                  color: Color(0xFF2878B8),
+      body: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Padding(
+            padding: EdgeInsets.all(20),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'Discover Delicious Recipes',
+                  style: TextStyle(
+                    fontSize: 23,
+                    fontWeight: FontWeight.bold,
+                    color: Color(0xFF2878B8),
+                  ),
                 ),
-              ),
 
-              const SizedBox(height: 12),
+                SizedBox(height: 8),
 
-              const Text(
-                'Discover. Cook. Enjoy.',
-                style: TextStyle(
-                  fontSize: 18,
-                  color: Colors.blueGrey,
+                Text(
+                  'Explore categories and find your next favorite meal.',
+                  style: TextStyle(
+                    fontSize: 14,
+                    color: Colors.blueGrey,
+                  ),
                 ),
-              ),
-
-              const SizedBox(height: 12),
-
-              const Text(
-                'Your journey to delicious discoveries.',
-                textAlign: TextAlign.center,
-                style: TextStyle(
-                  fontSize: 15,
-                  color: Colors.blueGrey,
-                ),
-              ),
-            ],
+              ],
+            ),
           ),
-        ),
+
+          Expanded(
+            child: FutureBuilder<List<Category>>(
+              future: _categoriesFuture,
+
+              builder: (context, snapshot) {
+                // Loading state
+                if (snapshot.connectionState ==
+                    ConnectionState.waiting) {
+                  return const Center(
+                    child: CircularProgressIndicator(),
+                  );
+                }
+
+                // Error state
+                if (snapshot.hasError) {
+                  return Center(
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        const Text(
+                          'Unable to load categories.',
+                        ),
+
+                        const SizedBox(height: 12),
+
+                        ElevatedButton(
+                          onPressed: _retryLoading,
+                          child: const Text('Retry'),
+                        ),
+                      ],
+                    ),
+                  );
+                }
+
+                // Successfully loaded categories
+                final categories = snapshot.data ?? [];
+
+                if (categories.isEmpty) {
+                  return const Center(
+                    child: Text('No categories found.'),
+                  );
+                }
+
+                // Display categories in a grid
+                return GridView.builder(
+                  padding: const EdgeInsets.all(16),
+                  itemCount: categories.length,
+
+                  gridDelegate:
+                      const SliverGridDelegateWithFixedCrossAxisCount(
+                    crossAxisCount: 2,
+                    crossAxisSpacing: 16,
+                    mainAxisSpacing: 16,
+                    childAspectRatio: 0.9,
+                  ),
+
+                  itemBuilder: (context, index) {
+                    final category = categories[index];
+
+                    return Card(
+                      clipBehavior: Clip.antiAlias,
+                      elevation: 3,
+
+                      child: Column(
+                        crossAxisAlignment:
+                            CrossAxisAlignment.stretch,
+
+                        children: [
+                          Expanded(
+                            child: Image.network(
+                              category.image,
+                              fit: BoxFit.cover,
+
+                              errorBuilder:
+                                  (context, error, stackTrace) {
+                                return const Icon(
+                                  Icons.restaurant,
+                                  size: 50,
+                                  color: Colors.blue,
+                                );
+                              },
+                            ),
+                          ),
+
+                          Padding(
+                            padding: const EdgeInsets.all(12),
+
+                            child: Text(
+                              category.name,
+                              textAlign: TextAlign.center,
+
+                              style: const TextStyle(
+                                fontWeight: FontWeight.bold,
+                                fontSize: 16,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    );
+                  },
+                );
+              },
+            ),
+          ),
+        ],
       ),
     );
   }
