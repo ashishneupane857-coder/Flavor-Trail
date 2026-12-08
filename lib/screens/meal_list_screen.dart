@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 
 import '../models/meal.dart';
 import '../services/meal_api.dart';
+import '../widgets/meal_card.dart';
 
 class MealListScreen extends StatefulWidget {
   final String categoryName;
@@ -41,7 +42,6 @@ class _MealListScreenState extends State<MealListScreen> {
       appBar: AppBar(
         title: Text('${widget.categoryName} Recipes'),
       ),
-
       body: FutureBuilder<List<Meal>>(
         future: _mealsFuture,
         builder: (context, snapshot) {
@@ -82,40 +82,8 @@ class _MealListScreenState extends State<MealListScreen> {
             itemBuilder: (context, index) {
               final meal = meals[index];
 
-              return Card(
-                margin: const EdgeInsets.only(bottom: 16),
-                clipBehavior: Clip.antiAlias,
-                child: Row(
-                  children: [
-                    Image.network(
-                      meal.image,
-                      width: 120,
-                      height: 110,
-                      fit: BoxFit.cover,
-                      errorBuilder:
-                          (context, error, stackTrace) {
-                        return const SizedBox(
-                          width: 120,
-                          height: 110,
-                          child: Icon(Icons.restaurant),
-                        );
-                      },
-                    ),
-
-                    Expanded(
-                      child: Padding(
-                        padding: const EdgeInsets.all(12),
-                        child: Text(
-                          meal.name,
-                          style: const TextStyle(
-                            fontWeight: FontWeight.bold,
-                            fontSize: 16,
-                          ),
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
+              return MealCard(
+                meal: meal,
               );
             },
           );
