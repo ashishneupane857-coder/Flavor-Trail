@@ -1,7 +1,10 @@
 
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
+
 import 'package:flutter_application_1/models/category.dart';
 import 'package:flutter_application_1/services/meal_api.dart';
+import 'package:flutter_application_1/screens/meal_list_screen.dart';
 
 void main() {
   runApp(const FlavorTrailApp());
@@ -16,6 +19,17 @@ class FlavorTrailApp extends StatelessWidget {
       debugShowCheckedModeBanner: false,
       title: 'FlavorTrail',
 
+      // Localization support
+      localizationsDelegates: const [
+        GlobalMaterialLocalizations.delegate,
+        GlobalWidgetsLocalizations.delegate,
+        GlobalCupertinoLocalizations.delegate,
+      ],
+      supportedLocales: const [
+        Locale('en'),
+      ],
+
+      // Sky-blue theme
       theme: ThemeData(
         useMaterial3: true,
         scaffoldBackgroundColor: const Color(0xFFF4FAFF),
@@ -90,9 +104,7 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
                     color: Color(0xFF2878B8),
                   ),
                 ),
-
                 SizedBox(height: 8),
-
                 Text(
                   'Explore categories and find your next favorite meal.',
                   style: TextStyle(
@@ -107,8 +119,8 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
           Expanded(
             child: FutureBuilder<List<Category>>(
               future: _categoriesFuture,
-
               builder: (context, snapshot) {
+
                 // Loading state
                 if (snapshot.connectionState ==
                     ConnectionState.waiting) {
@@ -126,9 +138,7 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
                         const Text(
                           'Unable to load categories.',
                         ),
-
                         const SizedBox(height: 12),
-
                         ElevatedButton(
                           onPressed: _retryLoading,
                           child: const Text('Retry'),
@@ -167,41 +177,51 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
                       clipBehavior: Clip.antiAlias,
                       elevation: 3,
 
-                      child: Column(
-                        crossAxisAlignment:
-                            CrossAxisAlignment.stretch,
-
-                        children: [
-                          Expanded(
-                            child: Image.network(
-                              category.image,
-                              fit: BoxFit.cover,
-
-                              errorBuilder:
-                                  (context, error, stackTrace) {
-                                return const Icon(
-                                  Icons.restaurant,
-                                  size: 50,
-                                  color: Colors.blue,
-                                );
-                              },
-                            ),
-                          ),
-
-                          Padding(
-                            padding: const EdgeInsets.all(12),
-
-                            child: Text(
-                              category.name,
-                              textAlign: TextAlign.center,
-
-                              style: const TextStyle(
-                                fontWeight: FontWeight.bold,
-                                fontSize: 16,
+                      child: InkWell(
+                        onTap: () {
+                          Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                              builder: (context) =>
+                                  MealListScreen(
+                                categoryName: category.name,
                               ),
                             ),
-                          ),
-                        ],
+                          );
+                        },
+
+                        child: Column(
+                          crossAxisAlignment:
+                              CrossAxisAlignment.stretch,
+                          children: [
+                            Expanded(
+                              child: Image.network(
+                                category.image,
+                                fit: BoxFit.cover,
+                                errorBuilder:
+                                    (context, error, stackTrace) {
+                                  return const Icon(
+                                    Icons.restaurant,
+                                    size: 50,
+                                    color: Colors.blue,
+                                  );
+                                },
+                              ),
+                            ),
+
+                            Padding(
+                              padding: const EdgeInsets.all(12),
+                              child: Text(
+                                category.name,
+                                textAlign: TextAlign.center,
+                                style: const TextStyle(
+                                  fontWeight: FontWeight.bold,
+                                  fontSize: 16,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
                       ),
                     );
                   },
