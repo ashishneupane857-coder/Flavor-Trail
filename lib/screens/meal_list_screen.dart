@@ -1,5 +1,6 @@
 
 import 'package:flutter/material.dart';
+import 'meal_detail_screen.dart';
 
 import '../models/meal.dart';
 import '../services/meal_api.dart';
@@ -83,8 +84,18 @@ class _MealListScreenState extends State<MealListScreen> {
               final meal = meals[index];
 
               return MealCard(
-                meal: meal,
-              );
+  meal: meal,
+  onTap: () {
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (context) => MealDetailScreen(
+          mealId: meal.id,
+        ),
+      ),
+    );
+  },
+);
             },
           );
         },
