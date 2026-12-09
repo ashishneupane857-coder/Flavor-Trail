@@ -5,6 +5,7 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_application_1/models/category.dart';
 import 'package:flutter_application_1/services/meal_api.dart';
 import 'package:flutter_application_1/screens/meal_list_screen.dart';
+import 'package:flutter_application_1/screens/search_screen.dart';
 
 void main() {
   runApp(const FlavorTrailApp());
@@ -33,12 +34,10 @@ class FlavorTrailApp extends StatelessWidget {
       theme: ThemeData(
         useMaterial3: true,
         scaffoldBackgroundColor: const Color(0xFFF4FAFF),
-
         colorScheme: ColorScheme.fromSeed(
           seedColor: const Color(0xFF64B5F6),
           brightness: Brightness.light,
         ),
-
         appBarTheme: const AppBarTheme(
           backgroundColor: Color(0xFFE3F2FD),
           foregroundColor: Color(0xFF246FA5),
@@ -86,6 +85,22 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
             fontSize: 22,
           ),
         ),
+
+        // Search button
+        actions: [
+          IconButton(
+            icon: const Icon(Icons.search),
+            tooltip: 'Search Recipes',
+            onPressed: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (context) => const SearchScreen(),
+                ),
+              );
+            },
+          ),
+        ],
       ),
 
       body: Column(
@@ -161,7 +176,6 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
                 return GridView.builder(
                   padding: const EdgeInsets.all(16),
                   itemCount: categories.length,
-
                   gridDelegate:
                       const SliverGridDelegateWithFixedCrossAxisCount(
                     crossAxisCount: 2,
@@ -169,27 +183,23 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
                     mainAxisSpacing: 16,
                     childAspectRatio: 0.9,
                   ),
-
                   itemBuilder: (context, index) {
                     final category = categories[index];
 
                     return Card(
                       clipBehavior: Clip.antiAlias,
                       elevation: 3,
-
                       child: InkWell(
                         onTap: () {
                           Navigator.push(
                             context,
                             MaterialPageRoute(
-                              builder: (context) =>
-                                  MealListScreen(
+                              builder: (context) => MealListScreen(
                                 categoryName: category.name,
                               ),
                             ),
                           );
                         },
-
                         child: Column(
                           crossAxisAlignment:
                               CrossAxisAlignment.stretch,
@@ -208,7 +218,6 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
                                 },
                               ),
                             ),
-
                             Padding(
                               padding: const EdgeInsets.all(12),
                               child: Text(
