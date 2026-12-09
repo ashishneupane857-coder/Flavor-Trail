@@ -33,6 +33,23 @@ class _MealDetailScreenState extends State<MealDetailScreen> {
     });
   }
 
+  Widget _buildSectionTitle(String title, IconData icon) {
+    return Row(
+      children: [
+        Icon(icon, color: const Color(0xFF42A5F5)),
+        const SizedBox(width: 8),
+        Text(
+          title,
+          style: const TextStyle(
+            fontSize: 21,
+            fontWeight: FontWeight.bold,
+            color: Color(0xFF246FA5),
+          ),
+        ),
+      ],
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -90,6 +107,7 @@ class _MealDetailScreenState extends State<MealDetailScreen> {
                     );
                   },
                 ),
+
                 Padding(
                   padding: const EdgeInsets.all(20),
                   child: Column(
@@ -103,7 +121,9 @@ class _MealDetailScreenState extends State<MealDetailScreen> {
                           color: Color(0xFF246FA5),
                         ),
                       ),
+
                       const SizedBox(height: 16),
+
                       Row(
                         children: [
                           const Icon(
@@ -114,7 +134,9 @@ class _MealDetailScreenState extends State<MealDetailScreen> {
                           Text('Category: ${meal.category}'),
                         ],
                       ),
+
                       const SizedBox(height: 10),
+
                       Row(
                         children: [
                           const Icon(
@@ -125,6 +147,62 @@ class _MealDetailScreenState extends State<MealDetailScreen> {
                           Text('Area: ${meal.area}'),
                         ],
                       ),
+
+                      const SizedBox(height: 28),
+
+                      // Ingredients section
+                      _buildSectionTitle(
+                        'Ingredients',
+                        Icons.shopping_basket,
+                      ),
+
+                      const SizedBox(height: 12),
+
+                      ...meal.ingredients.map(
+                        (ingredient) => Padding(
+                          padding: const EdgeInsets.only(bottom: 10),
+                          child: Row(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              const Icon(
+                                Icons.check_circle,
+                                color: Color(0xFF64B5F6),
+                                size: 20,
+                              ),
+                              const SizedBox(width: 10),
+                              Expanded(
+                                child: Text(
+                                  ingredient,
+                                  style: const TextStyle(fontSize: 15),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+
+                      const SizedBox(height: 24),
+
+                      // Cooking instructions section
+                      _buildSectionTitle(
+                        'Cooking Instructions',
+                        Icons.menu_book,
+                      ),
+
+                      const SizedBox(height: 12),
+
+                      Text(
+                        meal.instructions.isNotEmpty
+                            ? meal.instructions
+                            : 'No cooking instructions available.',
+                        style: const TextStyle(
+                          fontSize: 15,
+                          height: 1.7,
+                          color: Colors.black87,
+                        ),
+                      ),
+
+                      const SizedBox(height: 30),
                     ],
                   ),
                 ),
