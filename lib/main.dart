@@ -4,10 +4,16 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 
 import 'package:flutter_application_1/models/category.dart';
 import 'package:flutter_application_1/services/meal_api.dart';
+import 'package:flutter_application_1/services/favorites_service.dart';
 import 'package:flutter_application_1/screens/meal_list_screen.dart';
 import 'package:flutter_application_1/screens/search_screen.dart';
 
-void main() {
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+
+  // Load saved favorites before starting the app.
+  await FavoritesService.instance.loadFavorites();
+
   runApp(const FlavorTrailApp());
 }
 

@@ -26,9 +26,7 @@ class Meal {
       final measure = json['strMeasure$i'];
 
       if (name != null && name.toString().trim().isNotEmpty) {
-        ingredients.add(
-          '${measure ?? ''} $name'.trim(),
-        );
+        ingredients.add('${measure ?? ''} $name'.trim());
       }
     }
 
@@ -40,6 +38,32 @@ class Meal {
       area: json['strArea'] ?? '',
       instructions: json['strInstructions'] ?? '',
       ingredients: ingredients,
+    );
+  }
+
+  // Convert a Meal object into JSON for local storage.
+  Map<String, dynamic> toJson() {
+    return {
+      'idMeal': id,
+      'strMeal': name,
+      'strMealThumb': image,
+      'strCategory': category,
+      'strArea': area,
+      'strInstructions': instructions,
+      'ingredients': ingredients,
+    };
+  }
+
+  // Create a Meal object from saved JSON.
+  factory Meal.fromSavedJson(Map<String, dynamic> json) {
+    return Meal(
+      id: json['idMeal'] ?? '',
+      name: json['strMeal'] ?? '',
+      image: json['strMealThumb'] ?? '',
+      category: json['strCategory'] ?? '',
+      area: json['strArea'] ?? '',
+      instructions: json['strInstructions'] ?? '',
+      ingredients: List<String>.from(json['ingredients'] ?? []),
     );
   }
 }
