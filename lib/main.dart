@@ -6,9 +6,9 @@ import 'package:flutter_application_1/models/category.dart';
 import 'package:flutter_application_1/services/meal_api.dart';
 import 'package:flutter_application_1/services/favorites_service.dart';
 
-import 'package:flutter_application_1/screens/meal_list_screen.dart';
 import 'package:flutter_application_1/screens/search_screen.dart';
-import 'screens/favorites_screen.dart';
+import 'package:flutter_application_1/screens/favorites_screen.dart';
+import 'package:flutter_application_1/screens/meal_list_screen.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -53,11 +53,75 @@ class FlavorTrailApp extends StatelessWidget {
         ),
       ),
 
-      home: const WelcomeScreen(),
+      home: const MainNavigationScreen(),
     );
   }
 }
 
+// Main screen with bottom navigation.
+class MainNavigationScreen extends StatefulWidget {
+  const MainNavigationScreen({super.key});
+
+  @override
+  State<MainNavigationScreen> createState() =>
+      _MainNavigationScreenState();
+}
+
+class _MainNavigationScreenState
+    extends State<MainNavigationScreen> {
+  int _selectedIndex = 0;
+
+  // All three main screens.
+  final List<Widget> _screens = const [
+    WelcomeScreen(),
+    SearchScreen(),
+    FavoritesScreen(),
+  ];
+
+  // Update the selected tab.
+  void _onItemTapped(int index) {
+    setState(() {
+      _selectedIndex = index;
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      body: IndexedStack(
+        index: _selectedIndex,
+        children: _screens,
+      ),
+
+      // Bottom navigation bar.
+      bottomNavigationBar: NavigationBar(
+        selectedIndex: _selectedIndex,
+        onDestinationSelected: _onItemTapped,
+        backgroundColor: const Color(0xFFE3F2FD),
+        indicatorColor: const Color(0xFFBBDEFB),
+        destinations: const [
+          NavigationDestination(
+            icon: Icon(Icons.home_outlined),
+            selectedIcon: Icon(Icons.home),
+            label: 'Home',
+          ),
+          NavigationDestination(
+            icon: Icon(Icons.search_outlined),
+            selectedIcon: Icon(Icons.search),
+            label: 'Search',
+          ),
+          NavigationDestination(
+            icon: Icon(Icons.favorite_border),
+            selectedIcon: Icon(Icons.favorite),
+            label: 'Favorites',
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+// Home screen showing recipe categories.
 class WelcomeScreen extends StatefulWidget {
   const WelcomeScreen({super.key});
 
@@ -94,35 +158,6 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
             fontSize: 22,
           ),
         ),
-
-        // Search and Favorites buttons
-        actions: [
-          IconButton(
-            icon: const Icon(Icons.search),
-            tooltip: 'Search Recipes',
-            onPressed: () {
-              Navigator.push(
-                context,
-                MaterialPageRoute(
-                  builder: (context) => const SearchScreen(),
-                ),
-              );
-            },
-          ),
-
-          IconButton(
-            icon: const Icon(Icons.favorite),
-            tooltip: 'My Favorites',
-            onPressed: () {
-              Navigator.push(
-                context,
-                MaterialPageRoute(
-                  builder: (context) => const FavoritesScreen(),
-                ),
-              );
-            },
-          ),
-        ],
       ),
 
       body: Column(
@@ -194,7 +229,7 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
                   );
                 }
 
-                // Display categories in a grid
+                // Display categories in a grid.
                 return GridView.builder(
                   padding: const EdgeInsets.all(16),
                   itemCount: categories.length,
