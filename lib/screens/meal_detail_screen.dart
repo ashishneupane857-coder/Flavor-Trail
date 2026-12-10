@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 
 import '../models/meal.dart';
 import '../services/meal_api.dart';
+import '../services/favorites_service.dart';
 
 class MealDetailScreen extends StatefulWidget {
   final String mealId;
@@ -113,17 +114,68 @@ class _MealDetailScreenState extends State<MealDetailScreen> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(
-                        meal.name,
-                        style: const TextStyle(
-                          fontSize: 26,
-                          fontWeight: FontWeight.bold,
-                          color: Color(0xFF246FA5),
-                        ),
+                      // Recipe name and favorite button
+                      Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Expanded(
+                            child: Text(
+                              meal.name,
+                              style: const TextStyle(
+                                fontSize: 26,
+                                fontWeight: FontWeight.bold,
+                                color: Color(0xFF246FA5),
+                              ),
+                            ),
+                          ),
+
+                          AnimatedBuilder(
+                            animation: FavoritesService.instance,
+                            builder: (context, child) {
+                              final isFavorite =
+                                  FavoritesService.instance
+                                      .isFavorite(meal.id);
+
+                              return IconButton(
+                                tooltip: isFavorite
+                                    ? 'Remove from Favorites'
+                                    : 'Add to Favorites',
+                                onPressed: () {
+                                  FavoritesService.instance
+                                      .toggleFavorite(meal);
+
+                                  ScaffoldMessenger.of(context)
+                                    ..hideCurrentSnackBar()
+                                    ..showSnackBar(
+                                      SnackBar(
+                                        content: Text(
+                                          isFavorite
+                                              ? 'Removed from Favorites'
+                                              : 'Added to Favorites',
+                                        ),
+                                        duration:
+                                            const Duration(seconds: 2),
+                                      ),
+                                    );
+                                },
+                                icon: Icon(
+                                  isFavorite
+                                      ? Icons.favorite
+                                      : Icons.favorite_border,
+                                  color: isFavorite
+                                      ? Colors.red
+                                      : Colors.blueGrey,
+                                  size: 30,
+                                ),
+                              );
+                            },
+                          ),
+                        ],
                       ),
 
                       const SizedBox(height: 16),
 
+                      // Category information
                       Row(
                         children: [
                           const Icon(
@@ -137,6 +189,7 @@ class _MealDetailScreenState extends State<MealDetailScreen> {
 
                       const SizedBox(height: 10),
 
+                      // Area information
                       Row(
                         children: [
                           const Icon(
