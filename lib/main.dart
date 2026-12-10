@@ -5,8 +5,10 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_application_1/models/category.dart';
 import 'package:flutter_application_1/services/meal_api.dart';
 import 'package:flutter_application_1/services/favorites_service.dart';
+
 import 'package:flutter_application_1/screens/meal_list_screen.dart';
 import 'package:flutter_application_1/screens/search_screen.dart';
+import 'screens/favorites_screen.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -74,6 +76,7 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
     _categoriesFuture = _mealApi.fetchCategories();
   }
 
+  // Retry loading categories.
   void _retryLoading() {
     setState(() {
       _categoriesFuture = _mealApi.fetchCategories();
@@ -92,7 +95,7 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
           ),
         ),
 
-        // Search button
+        // Search and Favorites buttons
         actions: [
           IconButton(
             icon: const Icon(Icons.search),
@@ -102,6 +105,19 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
                 context,
                 MaterialPageRoute(
                   builder: (context) => const SearchScreen(),
+                ),
+              );
+            },
+          ),
+
+          IconButton(
+            icon: const Icon(Icons.favorite),
+            tooltip: 'My Favorites',
+            onPressed: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (context) => const FavoritesScreen(),
                 ),
               );
             },
