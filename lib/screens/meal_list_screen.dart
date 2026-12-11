@@ -1,5 +1,5 @@
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'meal_detail_screen.dart';
 
 import '../models/meal.dart';

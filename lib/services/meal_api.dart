@@ -83,4 +83,24 @@ class MealApi {
 
     return meals.map((json) => Meal.fromJson(json)).toList();
   }
+
+  // 5. Fetch a random meal
+  Future<Meal?> fetchRandomMeal() async {
+    final url = Uri.parse('$baseUrl/random.php');
+
+    final response = await http.get(url);
+
+    if (response.statusCode != 200) {
+      throw Exception('Failed to load random meal');
+    }
+
+    final data = jsonDecode(response.body);
+    final List<dynamic>? meals = data['meals'];
+
+    if (meals == null || meals.isEmpty) {
+      return null;
+    }
+
+    return Meal.fromJson(meals.first);
+  }
 }

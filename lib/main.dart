@@ -1,16 +1,15 @@
 
-import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:flutter_localizations/flutter_localizations.dart'
-    as flutter_localizations;
 
 import 'package:flutter_application_1/models/category.dart';
+import 'package:flutter_application_1/models/meal.dart';
 import 'package:flutter_application_1/services/meal_api.dart';
 import 'package:flutter_application_1/services/favorites_service.dart';
 
 import 'package:flutter_application_1/screens/search_screen.dart';
 import 'package:flutter_application_1/screens/favorites_screen.dart';
 import 'package:flutter_application_1/screens/meal_list_screen.dart';
+import 'package:flutter_application_1/screens/meal_detail_screen.dart';
 import 'package:flutter_application_1/screens/about_screen.dart';
 
 Future<void> main() async {
@@ -30,16 +29,6 @@ class FlavorTrailApp extends StatelessWidget {
     return MaterialApp(
       debugShowCheckedModeBanner: false,
       title: 'FlavorTrail',
-
-      // Localization support
-      localizationsDelegates: const [
-        flutter_localizations.GlobalMaterialLocalizations.delegate,
-        flutter_localizations.GlobalWidgetsLocalizations.delegate,
-        flutter_localizations.GlobalCupertinoLocalizations.delegate,
-      ],
-      supportedLocales: const [
-        Locale('en'),
-      ],
 
       // Sky-blue theme
       theme: ThemeData(
@@ -137,6 +126,8 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
 
   late Future<List<Category>> _categoriesFuture;
 
+  bool _isLoadingRandomMeal = false;
+
   @override
   void initState() {
     super.initState();
@@ -148,6 +139,51 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
     setState(() {
       _categoriesFuture = _mealApi.fetchCategories();
     });
+  }
+
+  // Fetch and open a random meal.
+  Future<void> _surpriseMe() async {
+    setState(() {
+      _isLoadingRandomMeal = true;
+    });
+
+    try {
+      final Meal? randomMeal = await _mealApi.fetchRandomMeal();
+
+      if (!mounted) return;
+
+      if (randomMeal == null) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('No random meal found. Please try again.'),
+          ),
+        );
+        return;
+      }
+
+      await Navigator.push(
+        context,
+        MaterialPageRoute(
+          builder: (context) => MealDetailScreen(
+            mealId: randomMeal.id,
+          ),
+        ),
+      );
+    } catch (e) {
+      if (!mounted) return;
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Unable to load a random meal. Try again.'),
+        ),
+      );
+    } finally {
+      if (mounted) {
+        setState(() {
+          _isLoadingRandomMeal = false;
+        });
+      }
+    }
   }
 
   @override
@@ -182,12 +218,12 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
       body: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Padding(
-            padding: EdgeInsets.all(20),
+          Padding(
+            padding: const EdgeInsets.all(20),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
+                const Text(
                   'Discover Delicious Recipes',
                   style: TextStyle(
                     fontSize: 23,
@@ -195,12 +231,44 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
                     color: Color(0xFF2878B8),
                   ),
                 ),
-                SizedBox(height: 8),
-                Text(
+                const SizedBox(height: 8),
+                const Text(
                   'Explore categories and find your next favorite meal.',
                   style: TextStyle(
                     fontSize: 14,
                     color: Colors.blueGrey,
+                  ),
+                ),
+                const SizedBox(height: 16),
+
+                // Random meal button.
+                SizedBox(
+                  width: double.infinity,
+                  child: ElevatedButton.icon(
+                    onPressed: _isLoadingRandomMeal
+                        ? null
+                        : _surpriseMe,
+                    icon: _isLoadingRandomMeal
+                        ? const SizedBox(
+                            width: 18,
+                            height: 18,
+                            child: CircularProgressIndicator(
+                              strokeWidth: 2,
+                            ),
+                          )
+                        : const Icon(Icons.shuffle),
+                    label: Text(
+                      _isLoadingRandomMeal
+                          ? 'Finding a recipe...'
+                          : 'Surprise Me!',
+                    ),
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: const Color(0xFF64B5F6),
+                      foregroundColor: Colors.white,
+                      padding: const EdgeInsets.symmetric(
+                        vertical: 14,
+                      ),
+                    ),
                   ),
                 ),
               ],
