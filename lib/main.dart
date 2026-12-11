@@ -1,6 +1,8 @@
 
-import 'package:flutter/material.dart';
-import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:cupertino_ui/cupertino_ui.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:flutter_localizations/flutter_localizations.dart'
+    as flutter_localizations;
 
 import 'package:flutter_application_1/models/category.dart';
 import 'package:flutter_application_1/services/meal_api.dart';
@@ -9,6 +11,7 @@ import 'package:flutter_application_1/services/favorites_service.dart';
 import 'package:flutter_application_1/screens/search_screen.dart';
 import 'package:flutter_application_1/screens/favorites_screen.dart';
 import 'package:flutter_application_1/screens/meal_list_screen.dart';
+import 'package:flutter_application_1/screens/about_screen.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -30,9 +33,9 @@ class FlavorTrailApp extends StatelessWidget {
 
       // Localization support
       localizationsDelegates: const [
-        GlobalMaterialLocalizations.delegate,
-        GlobalWidgetsLocalizations.delegate,
-        GlobalCupertinoLocalizations.delegate,
+        flutter_localizations.GlobalMaterialLocalizations.delegate,
+        flutter_localizations.GlobalWidgetsLocalizations.delegate,
+        flutter_localizations.GlobalCupertinoLocalizations.delegate,
       ],
       supportedLocales: const [
         Locale('en'),
@@ -158,6 +161,22 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
             fontSize: 22,
           ),
         ),
+
+        // Open the About screen.
+        actions: [
+          IconButton(
+            icon: const Icon(Icons.info_outline),
+            tooltip: 'About FlavorTrail',
+            onPressed: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (context) => const AboutScreen(),
+                ),
+              );
+            },
+          ),
+        ],
       ),
 
       body: Column(
