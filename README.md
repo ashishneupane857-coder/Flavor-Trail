@@ -45,7 +45,7 @@ Add your actual application screenshots to the `screenshots` folder.
 
 | Home Screen | Search Screen |
 |---|---|
-| ![Home](screenshots/home.png) | ![Search](screenshots/search.png) |
+| ![Home](screenshots/Home.png) | ![Search](screenshots/search.png) |
 
 | Meal Details | Favorites |
 |---|---|
