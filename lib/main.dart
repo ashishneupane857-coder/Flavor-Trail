@@ -1,5 +1,7 @@
 
 import 'package:material_ui/material_ui.dart';
+import 'package:flutter_localizations/flutter_localizations.dart'
+    as flutter_localizations;
 
 import 'package:flutter_application_1/models/category.dart';
 import 'package:flutter_application_1/models/meal.dart';
@@ -30,7 +32,18 @@ class FlavorTrailApp extends StatelessWidget {
       debugShowCheckedModeBanner: false,
       title: 'FlavorTrail',
 
-      // Sky-blue theme
+      // Localization support.
+      localizationsDelegates: const [
+        flutter_localizations.GlobalMaterialLocalizations.delegate,
+        flutter_localizations.GlobalWidgetsLocalizations.delegate,
+        flutter_localizations.GlobalCupertinoLocalizations.delegate,
+      ],
+
+      supportedLocales: const [
+        Locale('en'),
+      ],
+
+      // Sky-blue theme.
       theme: ThemeData(
         useMaterial3: true,
         scaffoldBackgroundColor: const Color(0xFFF4FAFF),
@@ -280,7 +293,7 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
               future: _categoriesFuture,
               builder: (context, snapshot) {
 
-                // Loading state
+                // Loading state.
                 if (snapshot.connectionState ==
                     ConnectionState.waiting) {
                   return const Center(
@@ -288,7 +301,7 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
                   );
                 }
 
-                // Error state
+                // Error state.
                 if (snapshot.hasError) {
                   return Center(
                     child: Column(
@@ -307,7 +320,7 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
                   );
                 }
 
-                // Successfully loaded categories
+                // Successfully loaded categories.
                 final categories = snapshot.data ?? [];
 
                 if (categories.isEmpty) {
