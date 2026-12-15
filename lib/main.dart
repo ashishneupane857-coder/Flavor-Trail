@@ -332,10 +332,10 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
                 // Display categories in a grid.
                 return GridView.builder(
                   padding: const EdgeInsets.all(16),
-                  itemCount: categories.length,
+                  itemCount: categories.length,   
                   gridDelegate:
                       const SliverGridDelegateWithFixedCrossAxisCount(
-                    crossAxisCount: 2,
+                    crossAxisCount: 3,
                     crossAxisSpacing: 16,
                     mainAxisSpacing: 16,
                     childAspectRatio: 0.9,
@@ -382,7 +382,7 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
                                 textAlign: TextAlign.center,
                                 style: const TextStyle(
                                   fontWeight: FontWeight.bold,
-                                  fontSize: 16,
+                                  fontSize: 20,
                                 ),
                               ),
                             ),
